@@ -16,29 +16,18 @@
                             }
                         </style>
                         <h3 class="card-title" style="font-weight: bold; font-size: 28px;">بيانات الجنود في السرية: {{ $regiment->name }}</h3>
-                        <a href="{{ route('soldiers.create') }}" class="btn btn-success mb-3">➕ إضافة جندي جديد</a>
-                    </div>
+                     </div>
                     <div class="card-body">
                         <!-- نموذج إرسال إجازة جماعية -->
                         <form action="{{ route('leaves.store') }}" method="POST">
                             @csrf
 
-                            <!-- حقول تحديد بداية ونهاية الإجازة -->
-                            <div class="form-group">
-                                <label for="leave_start_date">تاريخ بداية الإجازة</label>
-                                <input type="date" name="leave_start_date" id="leave_start_date" class="form-control" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="leave_end_date">تاريخ نهاية الإجازة</label>
-                                <input type="date" name="leave_end_date" id="leave_end_date" class="form-control" required>
-                            </div>
+                        
 
                             <table id="example1" class="table table-bordered table-striped">
                                 <thead>
                                     <tr>
-                                        <th>
-                                            <input type="checkbox" id="select-all">
-                                        </th>
+                                       
                                         <th>ID</th>
                                         <th>الاسم</th>
                                         <th>صورة</th>
@@ -62,9 +51,7 @@
                                 <tbody>
                                     @foreach ($regiment->soldiers as $soldier)
                                     <tr>
-                                        <td>
-                                            <input type="checkbox" name="soldiers[]" value="{{ $soldier->id }}">
-                                        </td>
+                                    
                                         <td>{{ $soldier->id }}</td>
                                         <td>{{ $soldier->name }}</td>
                                         <td>
@@ -97,8 +84,7 @@
                                 </tbody>
                             </table>
 
-                            <button type="submit" class="btn btn-primary mt-3">إرسال إجازة جماعية</button>
-                        </form>
+                         </form>
                     </div>
                 </div>
             </div>
@@ -135,8 +121,8 @@
         $(function () {
             $("#example1").DataTable({
                 "responsive": true,
-                "autoWidth": false,
-                "lengthChange": false,
+                "autoWidth": true,
+                "lengthChange": true,
                 "buttons": ["copy", "csv", "excel", "pdf", "print", "colvis"],
                 "columnDefs": [
                     { "targets": [3], "visible": true }, // الملاحظات يمكن إخفاءها من colvis
@@ -144,19 +130,6 @@
             }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
         });
 
-        $(document).ready(function () {
-            // تحديد كل الجنود عند النقر على "اختيار الكل"
-            $('#select-all').on('click', function () {
-                $('input[name="soldiers[]"]').prop('checked', this.checked);
-            });
-
-            // التأكد من أن هناك جنود مختارين قبل إرسال النموذج
-            $('form').on('submit', function (e) {
-                if ($('input[name="soldiers[]"]:checked').length == 0) {
-                    e.preventDefault();
-                    Swal.fire('خطأ', 'يرجى تحديد جندي واحد على الأقل لإرسال الإجازة.', 'error');
-                }
-            });
-        });
+         
     </script>
 @endpush

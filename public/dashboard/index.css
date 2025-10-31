@@ -28,6 +28,13 @@ height: 22rem;
         align-items: center;
 
 }
+ .card{
+        display: flex;
+        flex-wrap: wrap;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
 .right-title{
     width: 50%;
     text-align: center;
