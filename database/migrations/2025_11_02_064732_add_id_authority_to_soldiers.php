@@ -12,10 +12,8 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('soldiers', function (Blueprint $table) {
-            if (!Schema::hasColumn('soldiers', 'authority_id')) {
-                $table->foreignId('authority_id')->nullable()->constrained()->onDelete('set null');
-            }
-            });
+           $table->foreignId('authority_id')->constrained()->onDelete('cascade');
+        });
     }
 
     /**
@@ -24,9 +22,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('soldiers', function (Blueprint $table) {
-            // التأكد من اسم المفتاح الخارجي الصحيح
-             $table->dropColumn('authority_id');
+            //
         });
     }
-    
 };

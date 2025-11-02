@@ -3,11 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\BulkLeaveRequest;
+use App\Http\Requests\RequestSoldier;
+use App\Models\Authority;
+use App\Models\Batch;
+use App\Models\Job;
 use App\Models\Leave;
 use App\Models\Regiment;
 use App\Models\Soldier;
+use Cache;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Storage;
 
 class RegimentController extends Controller
 {
@@ -21,9 +27,9 @@ class RegimentController extends Controller
 
 
     }
-   
 
-  
+
+
 
 
 
@@ -71,38 +77,40 @@ class RegimentController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(string $id)
-    {
-        //
-    }
+ 
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
+ 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy($id)
     {
-        //
+        $soldier = Soldier::findOrFail($id);
+
+        // حذف نهائي مع سجلاته
+        $soldier->forceDelete();
+        return redirect()
+            ->route('regiments.show', $soldier->regiment_id)
+            ->with('success', 'تم حذف الجندي نهائيًا مع جميع سجلاته المرتبطة.');
     }
+
+
+
+    
     public function updateStatus(Request $request, Soldier $soldier)
     {
         $request->validate([
             'status' => 'required|in:working,leave',
         ]);
-    
+
         $soldier->update([
             'status' => $request->status,
         ]);
-    
-        return redirect()
-            ->back()
-            ->with('success', 'تم تحديث حالة الجندي بنجاح');
+
+        return redirect()->back()->with('success', 'تم حذف.');
+
     }
 }

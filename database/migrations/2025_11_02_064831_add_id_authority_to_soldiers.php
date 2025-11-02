@@ -11,10 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('authorities', function (Blueprint $table) {
-            $table->id();
-            $table->string('name'); // اسم الجهة
-            $table->timestamps();
+        Schema::table('soldiers', function (Blueprint $table) {
+            //
         });
     }
 
@@ -23,8 +21,8 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('authorities', function (Blueprint $table) {
-            Schema::drop('authorities'); // حذف الجدول
+        Schema::table('soldiers', function (Blueprint $table) {
+            //
         });
-     }
+    }
 };

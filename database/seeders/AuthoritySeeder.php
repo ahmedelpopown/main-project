@@ -14,10 +14,10 @@ class AuthoritySeeder extends Seeder
     public function run(): void
     {
         $authorities = [
-            'قوات امن الاسماعليه',
             'قسم اول',
             'قسم ثاني',
             'قسم ثالث',
+            'قوات امن الاسماعليه',
             'القنطره شرق',
             'القنطره غرب',
             'مركز الاسماعيليه',

@@ -11,10 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('soldiers', function (Blueprint $table) {
-            if (Schema::hasColumn('soldiers', 'authority')) {
-                $table->dropColumn('authority');
-            }        });
+        Schema::create('authorities', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+
+            $table->timestamps();
+        });
     }
 
     /**
@@ -22,9 +24,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('soldiers', function (Blueprint $table) {
-            $table->string('authority');
-
-         });
+        Schema::dropIfExists('authorities');
     }
 };

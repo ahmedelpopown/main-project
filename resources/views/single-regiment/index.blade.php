@@ -18,10 +18,7 @@
                         <h3 class="card-title" style="font-weight: bold; font-size: 28px;">بيانات الجنود في السرية: {{ $regiment->name }}</h3>
                      </div>
                     <div class="card-body">
-                        <!-- نموذج إرسال إجازة جماعية -->
-                        <form action="{{ route('leaves.store') }}" method="POST">
-                            @csrf
-
+                 
                         
 
                             <table id="example1" class="table table-bordered table-striped">
@@ -40,10 +37,9 @@
                                         <th>الحالة الطبية</th>
                                         <th>الجهة</th>
                                         <th>الوظيفة</th>
+                                        <th>الدفع</th>
                                         <th>ملاحظات</th>
                                         <th>حالة خاصة</th>
-                                        <th>بدء العمل</th>
-                                        <th>أيام العمل</th>
                                         <th>حالة الإجازة</th>
                                         <th>عمليات</th>
                                     </tr>
@@ -54,13 +50,13 @@
                                     
                                         <td>{{ $soldier->id }}</td>
                                         <td>{{ $soldier->name }}</td>
-                                        <td>
-                    @if($soldier->image)
-                      <img src="{{ asset('storage/' . $soldier->image) }}" width="80" alt="صورة">
-                    @else
-                      لا توجد صورة
-                    @endif
-                  </td>
+                                  <td>
+  @if($soldier->image)
+     <img src=" {{ asset('storage/' . $soldier->image) }}" style="width: 5rem;" alt="">
+  @else
+      لا توجد صورة
+  @endif
+</td>
                                         <td>{{ $soldier->police_number }}</td>
                                         <td>{{ $soldier->national_id }}</td>
                                         <td>{{ $soldier->date_of_conscription }}</td>
@@ -68,23 +64,27 @@
                                         <td>{{ $soldier->governorate }}</td>
                                         <td>{{ $soldier->phone_number }}</td>
                                         <td>{{ $soldier->medical_condition }}</td>
-                                        <td>{{ $soldier->confidentiality }}</td>
+                                        <td>{{ $soldier->authority->name }}</td>
                                         <td>{{ $soldier->job->name }}</td>
+                                        <td>{{ $soldier->batch->name }}</td>
                                         <td>{{ $soldier->notes }}</td>
                                         <td>{{ $soldier->special_case }}</td>
-                                        <td>{{ $soldier->start_date }}</td>
-                                        <td>{{ $soldier->work_days }}</td>
-                                        <td>{{ $soldier->status === 'leave' ? 'في إجازة' : 'في الخدمة' }}</td>
+                                         <td>{{ $soldier->status === 'leave' ? 'في إجازة' : 'في الخدمة' }}</td>
                                         <td>
-                                            <a href="{{ route('soldiers.edit', $soldier->id) }}" class="btn btn-warning btn-sm">تعديل</a>
-                                            <a href="{{ route('soldiers.destroy', $soldier->id) }}" class="btn btn-danger btn-sm">حذف</a>
+ <form action="{{ route('regiment.destroy', $soldier->id) }}" method="POST">
+    @csrf
+    @method('DELETE')
+    <button onclick="return confirm('هل أنت متأكد من الحذف؟')" class="btn btn-danger btn-sm">
+        🗑️ حذف
+    </button>
+</form>
                                         </td>
                                     </tr>
                                     @endforeach
                                 </tbody>
                             </table>
 
-                         </form>
+                      
                     </div>
                 </div>
             </div>

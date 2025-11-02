@@ -33,11 +33,10 @@ class RequestSoldier extends FormRequest
             'phone_number' => 'nullable|string|max:20',
             'medical_condition' => 'nullable|string|max:255',
              'notes' => 'nullable|string',
-            'start_date' => 'nullable|date',
             'job_id'=>'required',
             'regiment_id' => 'required|exists:regiments,id',
             'batch_id' => 'required|exists:batches,id',
-            'authority_id' => 'required|exists:authorities,id',
+'authority_id' => 'required|exists:authorities,id',
             'image' => 'nullable|image', // خليه nullable بدل required في حالة التحديث
         ];
     }
@@ -61,8 +60,7 @@ class RequestSoldier extends FormRequest
              'phone_number.required' => ' مطلوب ؤقم الهاتف', 
             'medical_condition.required' => ' مطلوب الحاله الطبيه',
             'job_id.required' => ' مطلوب الوظيفه',
-            'start_date.required' => 'تاريخ بدايه العمل مطلوب ',  // إذا كان الجندي في حالة خاصة
-            'regiment_id.required' => 'اسم السره  مطلوب',  // إذا كان الجندي في حالة خاصة
+             'regiment_id.required' => 'اسم السره  مطلوب',  // إذا كان الجندي في حالة خاصة
             'batch_id.required' => ' مطلوب الدفعه',
             'authority_id.required' => ' مطلوب اسم الجهة',
         ];

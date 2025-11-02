@@ -15,7 +15,10 @@ Route::resource('batches', BatchesController::class);
 Route::post('/soldiers/delete-on-leave', [SoldiersController::class, 'deleteOnLeave'])
 ->name('soldiers.deleteOnLeave');
 Route::resource('soldiers', SoldiersController::class);
+ 
 Route::get('/regiments/{id}', [RegimentController::class, 'show'])->name('regiments.show');
+// Route::post('/regiments/{id}', [RegimentController::class, 'destroy'])->name('regiments.destroy');
+ Route::post('/soldiers.statue/{id}', [SoldiersController::class, 'statue'])->name('soldiers.statue');
 Route::resource('soldiers-data', SoldiersDataController::class);
 Route::post('/soldiers-data/bulk-leave', [SoldiersDataController::class, 'bulkLeave'])->name('soldiers-data.bulkLeave');
 Route::resource('leaves', LeavesController::class);

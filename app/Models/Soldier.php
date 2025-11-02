@@ -4,12 +4,15 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Soldier extends Model
 {
     use HasFactory;
     protected $appends = [];
+    use SoftDeletes; // لو عايز دعم for withTrashed
 
+    protected $dates = ['deleted_at'];
     protected $fillable = [
         'name',
         'police_number',
@@ -30,7 +33,7 @@ class Soldier extends Model
         'start_leave',
         'endLeave'
     ];
-
+ 
     protected $casts = [
         'status' => 'string', // أو 'enum' إذا كنت تريد أن يكون لديك تعامل أفضل مع الـ enum
     ];
@@ -56,10 +59,17 @@ class Soldier extends Model
     {
         return $this->hasMany(Leave::class);
     }
-    public function authority()
+   public function authority()
     {
-        return $this->belongsTo(Authority::class);
+        return $this->belongsTo(Authority::class)->withDefault([
+            'name' => 'غير محدد'
+        ]);
     }
-
-
+    protected static function booted()
+    {
+        static::deleting(function ($soldier) {
+            // حذف كل السجلات المرتبطة في جدول leaves
+            $soldier->leaves()->delete();
+        });
+    }
 }

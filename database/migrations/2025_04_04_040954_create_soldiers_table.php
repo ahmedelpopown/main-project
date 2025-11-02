@@ -25,8 +25,7 @@ return new class extends Migration {
             
             $table->text('notes')->nullable(); // ملاحظات
             $table->boolean('special_case')->default(false); // حالة خاصة
-            $table->dateTime('start_date'); // تاريخ البدء
-            $table->foreignId('regiment_id')->constrained()->onDelete('cascade'); // العلاقة مع الفرق
+             $table->foreignId('regiment_id')->constrained()->onDelete('cascade'); // العلاقة مع الفرق
 
              $table->timestamps();
         });

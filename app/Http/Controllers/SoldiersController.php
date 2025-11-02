@@ -10,7 +10,8 @@ use App\Models\Job;
  use App\Models\Leave;
 use App\Models\Regiment;
 use App\Models\Soldier;
-use Illuminate\Http\RedirectResponse;
+use Cache;
+ use Illuminate\Http\RedirectResponse;
  use Illuminate\Http\Request;
 use Intervention\Image\Drivers\Gd\Driver;
  use Intervention\Image\ImageManager;
@@ -25,41 +26,36 @@ class SoldiersController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request)
+    public function index()
     {
-        // إعداد الاستعلام الأساسي لعرض جميع الجنود بشكل افتراضي
-        $query = Soldier::with('regiment');
+$soldiers = Soldier::with(['authority', 'regiment', 'batch', 'job'])->get();
 
-        // التحقق من الـ checkbox الذي يطلب عرض الجنود في إجازة فقط
-        if ($request->has('status') && $request->status == 'leave') {
-            $query->where('status', 'leave'); // تصفية الجنود في إجازة
-        }
+    // إرجاع العرض مع الجنود والفرق
+    // dd($soldiers);
+    return view('soldiers-data.index', compact('soldiers'));
+    }
+// soldiers.statueChang
+    // public function updateStatus(Request $request, Soldier $soldier)
+    // {
+    //     $request->validate([
+    //         'status' => 'required|in:working,leave',
+    //     ]);
+    
+    //     $soldier->update([
+    //         'status' => $request->status,
+    //     ]);
+    
+    //     return redirect()
+    //         ->back()
+    //         ->with('success', 'تم تحديث حالة الجندي بنجاح');
+    // }
+    // التحقق من الـ checkbox الذي يطلب عرض الجنود في إجازة فقط
+        // if ($request->has('status') && $request->status == 'leave') {
+        //     $query->where('status', 'leave'); // تصفية الجنود في إجازة
+        // }
 
         // جلب الجنود بناءً على الفلاتر
-        $soldiers = $query->get();
-
-        // جلب الأقسام (الفرق)
-        $regiments = Regiment::select('id', 'name')->get();
-
-        // إرجاع العرض مع الجنود والفرق
-        return view('soldiers-data.index', compact('soldiers', 'regiments'));
-    }
-
-    public function updateStatus(Request $request, Soldier $soldier)
-    {
-        $request->validate([
-            'status' => 'required|in:working,leave',
-        ]);
-    
-        $soldier->update([
-            'status' => $request->status,
-        ]);
-    
-        return redirect()
-            ->back()
-            ->with('success', 'تم تحديث حالة الجندي بنجاح');
-    }
-    
+        // $soldiers = $query->get();
     
 
     /**
@@ -67,11 +63,14 @@ class SoldiersController extends Controller
      */
     public function create()
     {
-        $regiments = Regiment::all();
-        $batches = Batch::all();
-        $authorities = Authority::all();
-        $jobs = Job::all(); // ✅ الصح
-      
+        // $regiments = Regiment::all();
+        // $batches = Batch::all();
+        // $authorities = Authority::all();
+        // $jobs = Job::all(); // ✅ الصح
+$regiments = Cache::rememberForever('regiments', fn() => Regiment::select('id','name')->get());
+$batches = Cache::rememberForever('batches', fn() => Batch::select('id','name')->get());
+$authorities = Cache::rememberForever('authorities', fn() => Authority::select('id','name')->get());
+$jobs = Cache::rememberForever('jobs', fn() => Job::select('id','name')->get());      
 
                 return view('soldiers.create', compact('regiments', 'batches', 'authorities','jobs'));
     }
@@ -82,28 +81,36 @@ class SoldiersController extends Controller
      * Store a newly created resource in storage.
      */
 
+public function statue(Request $request, $id)
+{
+    $soldier = Soldier::findOrFail($id);
+    $soldier->status = $request->status;
+    $soldier->save();
 
+    return redirect()->back()->with('success', 'تم تحديث الحالة بنجاح');
+}
 
      public function store(RequestSoldier $request)
      {
-        $data = $request->validated();
+$data = $request->validated();
 
-        if ($request->hasFile('image')) {
-            $image = $request->file('image');
-            $filename = time() . '.' . $image->getClientOriginalExtension();
-    
-            $manager = new ImageManager(new Driver());
-            $img = $manager->read($image)->resize(300, 300);
-    
-            $path = 'soldiers/' . $filename;
-            Storage::disk('public')->put($path, (string) $img->encode());
-    
-            $data['image'] = $path;
-        }
-    
-        Soldier::create($data); // ✅ الصح
-    
-        return redirect()->route('soldiers.create')->with('success', 'تم إضافة الجندي بنجاح');
+if ($request->hasFile('image')) {
+    $image = $request->file('image');
+    $filename = time() . '.' . $image->getClientOriginalExtension();
+
+    $manager = new ImageManager(new Driver());
+    $img = $manager->read($image)->resize(300, 300);
+
+    $path = 'soldiers/' . $filename;
+    Storage::disk('public')->put($path, (string) $img->encode());
+
+    $data['image'] = $path;
+}
+
+// ✅ الآن authority_id موجود في $data
+Soldier::create($data);
+
+return redirect()->route('soldiers.create')->with('success', 'تم إضافة الجندي بنجاح');
      }
      
 
@@ -123,69 +130,65 @@ class SoldiersController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(string $id)
-    {
-        $soldier = Soldier::findOrFail($id);  // جلب الجندي باستخدام الـ ID
-        $regiments = Regiment::all();         // جلب جميع السرايا
-        $batches = Batch::all();              // جلب جميع الدفعات
-        $authorities = Authority::all();      // جلب جميع الجهات
-        
-        $jobs = Job::all(); // ✅ الصح
+public function edit(string $id)
+{
+    // جلب الجندي المطلوب فقط
+    $soldier = Soldier::findOrFail($id);
 
-        return view('soldiers.edit', compact('soldier', 'regiments','batches' ,'authorities','jobs'));
+    // الكاش للبيانات الثابتة فقط (مش soldiers)
+    $regiments = Cache::rememberForever('regiments', fn() => Regiment::select('id','name')->get());
+    $batches = Cache::rememberForever('batches', fn() => Batch::select('id','name')->get());
+    $authorities = Cache::rememberForever('authorities', fn() => Authority::select('id','name')->get());
+    $jobs = Cache::rememberForever('jobs', fn() => Job::select('id','name')->get());
 
-    }
+    return view('soldiers.edit', compact('soldier', 'regiments', 'batches', 'authorities', 'jobs'));
+}
+
 // Meredith Burch =>William Ortiz
     /**
      * Mitchell Beahan->Phoebe Mcmillan
      * Update the specified resource in storage.
      *
      */
-    public function update(RequestSoldier $request, $id)
-    {
-        $soldier = Soldier::findOrFail($id);
-    
-        // تحقق من البيانات المُدخلة بعد التحقق (validation)
-        $data = $request->validated();
-    
-        // لو فيه صورة جديدة، احذف القديمة واحتفظ بالجديدة
-        if ($request->hasFile('image')) {
-            if ($soldier->image && Storage::disk('public')->exists($soldier->image)) {
-                Storage::disk('public')->delete($soldier->image);
-            }
-    
-            $image = $request->file('image');
-            $filename = time() . '.' . $image->getClientOriginalExtension();
-    
-            $manager = new \Intervention\Image\ImageManager(new \Intervention\Image\Drivers\Gd\Driver());
-            $img = $manager->read($image)->resize(300, 300);
-            $path = 'soldiers/' . $filename;
-            Storage::disk('public')->put($path, (string) $img->encode());
-    
-            $data['image'] = $path;
+public function update(RequestSoldier $request, $id)
+{
+    $soldier = Soldier::findOrFail($id);
+    $data = $request->validated();
+
+    if ($request->hasFile('image')) {
+        if ($soldier->image && Storage::disk('public')->exists($soldier->image)) {
+            Storage::disk('public')->delete($soldier->image);
         }
-    
-        // تحديث كافة الحقول
-        $soldier->update($data);
-    
-        // لو فيه حالة مضافة من الفورم (status)، حدّثها
-        if ($request->has('status')) {
-            $soldier->status = $request->input('status');
-            $soldier->save();
-        }
-    
-        // استجابة حسب نوع الطلب
-        if ($request->ajax()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'تم تحديث بيانات المجند بنجاح',
-                'soldier' => $soldier
-            ]);
-        }
-    
-        return redirect()->route('soldiers.index')->with('success', 'تم تحديث بيانات المجند بنجاح');
+
+        // أسرع طريقة تخزين
+        $path = $request->file('image')->store('soldiers', 'public');
+        $data['image'] = $path;
+
+        // لو عايز تعمل resize في الخلفية
+        // dispatch(new ResizeSoldierImageJob($path));
     }
-    
+
+    if ($request->has('status')) {
+        $data['status'] = $request->status;
+    }
+
+    $soldier->update($data);
+
+    if ($request->ajax()) {
+        return response()->json([
+            'success' => true,
+            'message' => 'تم تحديث بيانات المجند بنجاح',
+            'soldier' => [
+                'id' => $soldier->id,
+                'name' => $soldier->name,
+                'image' => asset('storage/' . $soldier->image),
+            ],
+        ]);
+    }
+
+    return redirect()->route('soldiers.index')->with('success', 'تم تحديث بيانات المجند بنجاح');
+}
+ 
     
     
     // William Ortiz	=>
@@ -199,19 +202,23 @@ class SoldiersController extends Controller
      */
     public function destroy($id)
     {
-        $soldier = Soldier::findOrFail($id);
-        $soldier->delete();
+    $soldier = Soldier::findOrFail($id);
 
-        return redirect()->route('soldiers.index')->with('success', 'تم حذف الجندي بنجاح');
-    }
+    // حذف نهائي مع سجلاته
+    $soldier->forceDelete();
+return redirect()
+    ->route('regiments.show', $soldier->regiment_id)
+    ->with('success', 'تم حذف الجندي نهائيًا مع جميع سجلاته المرتبطة.');
+}
 
 
     public function deleteOnLeave(): RedirectResponse
     {
-        // حذف كل الجنود اللي status بتاعهم 'leave'
-        Soldier::where('status', 'leave')->delete();
+    Leave::query()->delete(); // ده هيحذف كل السجلات في جدول leaves
 
-        return redirect()->back()->with('success', 'تم حذف جميع الجنود في الإجازة.');
+    // 2️⃣ تحديث حالة كل الجنود إلى 'work'
+    Soldier::query()->update(['status' => 'working']);
+           return redirect()->back()->with('success', 'تم حذف جميع الجنود في الإجازة.');
     }
 
 }

@@ -68,8 +68,7 @@
                                     <th>الوظيفة</th>
                                     <th>ملاحظات</th>
                                     <th>حالة خاصة</th>
-                                    <th>بدء العمل</th>
-                                    <th>أيام العمل</th>
+                                     <th>أيام العمل</th>
                                     <th>حالة الإجازة</th>
                                     <th>عمليات</th>
                                 </tr>
@@ -90,10 +89,25 @@
                                     <td>{{ $soldier->job->name }}</td>
                                     <td>{{ $soldier->notes }}</td>
                                     <td>{{ $soldier->special_case }}</td>
-                                    <td>{{ $soldier->start_date }}</td>
-                                    <td>{{ $soldier->work_days }}</td>
-                                    <td>{{ $soldier->status === 'leave' ? 'في إجازة' : 'في الخدمة' }}</td>
-                                    <td>
+                                     <td>{{ $soldier->work_days }}</td>
+<td>
+  <form action="{{ route('soldiers.statue', $soldier->id) }}" method="POST">
+      @csrf
+
+      <div class="d-flex align-items-center gap-2">
+          <select name="status" class="form-select form-select-sm" style="width:130px;">
+              <option value="">-- اختر الحالة --</option>
+              <option value="working" {{ $soldier->status == 'working' ? 'selected' : '' }}>يعمل</option>
+              <option value="leave" {{ $soldier->status == 'leave' ? 'selected' : '' }}>في إجازة</option>
+          </select>
+
+          <button type="submit" class="btn btn-sm btn-primary">
+              💾 حفظ
+          </button>
+      </div>
+  </form>
+</td>
+                                     <td>
                                         <a href="{{ route('soldiers.edit', $soldier->id) }}" class="btn btn-warning btn-sm">تعديل</a>
                                         <a href="{{ route('soldiers.destroy', $soldier->id) }}" class="btn btn-danger btn-sm">حذف</a>
                                     </td>

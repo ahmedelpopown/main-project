@@ -35,9 +35,10 @@
                 <th>الهاتف</th>
                 <th>السرية</th>
                 <th>الحالة الطبية</th>
+                <th>الدفع</th>
                 <th>الجهة</th>
                 <th>الوظيفة</th>
-                <th>بداية العمل</th>
+           
                 <th>ملاحظات</th>
                 <th>الحالة</th>
                 <th>العمليات</th>
@@ -65,22 +66,28 @@
                 <td>{{ $soldier->phone_number }}</td>
                 <td>{{ $soldier->regiment->name ?? 'غير محدد' }}</td>
                 <td>{{ $soldier->medical_condition }}</td>
-                <td>{{ $soldier->authority }}</td>
+                <td>{{ $soldier->batch->name }}</td>
+               <td>{{  $soldier->authority->name ?? 'غير محدد' }}</td> 
                 <td>{{ $soldier->job->name ?? 'غير محدد' }}</td>
-                <td>{{ $soldier->start_date }}</td>
                 <td>{{ $soldier->notes }}</td>
-                <td>
-                  @switch($soldier->status)
-                    @case('working')
-                      <span class="badge bg-success">في الخدمة</span>
-                      @break
-                    @case('leave')
-                      <span class="badge bg-warning text-dark">في إجازة</span>
-                      @break
-                    @default
-                      <span class="badge bg-secondary">غير محدد</span>
-                  @endswitch
-                </td>
+<td>
+  <form action="{{ route('soldiers.statue', $soldier->id) }}" method="POST">
+      @csrf
+
+      <div class="d-flex align-items-center gap-2">
+          <select name="status" class="form-select form-select-sm" style="width:130px;">
+              <option value="">-- اختر الحالة --</option>
+              <option value="working" {{ $soldier->status == 'working' ? 'selected' : '' }}>يعمل</option>
+              <option value="leave" {{ $soldier->status == 'leave' ? 'selected' : '' }}>في إجازة</option>
+          </select>
+
+          <button type="submit" class="btn btn-sm btn-primary">
+              💾 حفظ
+          </button>
+      </div>
+  </form>
+</td>
+
                 <td>
                   <a href="{{ route('soldiers.edit', $soldier->id) }}" class="btn btn-sm btn-warning me-1">✏️ تعديل</a>
                   <form action="{{ route('soldiers.destroy', $soldier->id) }}" method="POST" class="d-inline">

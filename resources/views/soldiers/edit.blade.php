@@ -124,14 +124,7 @@
           <input type="text" class="form-control" name="notes" value="{{ old('notes', $soldier->notes) }}" placeholder="الملاحظات">
         </div>
 
-        <!-- بداية العمل -->
-        <div class="col-4">
-          @error('start_date')
-        <div class="text-danger">{{ $message }}</div>
-      @enderror
-          <label for="exampleInputFile">بداية العمل</label>
-          <input type="date" class="form-control" name="start_date" value="{{ old('start_date', $soldier->start_date) }}" placeholder="بداية العمل">
-        </div>
+ 
 
         <!-- السرية -->
         <div class="col-4">

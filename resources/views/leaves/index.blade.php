@@ -15,8 +15,7 @@
         <div class="card">
         <div class="card-header">
           <!-- <h3 class="card-title">DataTable with default features</h3> -->
-          <a href="{{ route('soldiers.create') }}" class="btn btn-success mb-3">➕ إضافة جندي جديد</a>
-          <form action="{{ route('soldiers.deleteOnLeave') }}" method="POST" style="display:inline;">
+           <form action="{{ route('soldiers.deleteOnLeave') }}" method="POST" style="display:inline;">
     @csrf
     <button type="submit" class="btn btn-danger mb-3"
             onclick="return confirm('هل متأكد من حذف جميع الجنود في الإجازة؟');">

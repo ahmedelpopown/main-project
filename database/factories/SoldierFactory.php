@@ -33,11 +33,11 @@ class SoldierFactory extends Factory
             'confidentiality'           => $this->faker->randomElement(['عادي', 'سري', 'سري جداً']),
             'authority_id'              => Authority::inRandomOrder()->first()->id,
             'batch_id'                  => Batch::inRandomOrder()->first()->id,
+            'job_id'                  => Job::inRandomOrder()->first()->id,
             'regiment_id'               => Regiment::inRandomOrder()->first()->id,
             'status'                    => 'working',
             'notes'                     => $this->faker->optional()->sentence,
             'special_case'              => $this->faker->boolean,
-            'start_date'                => Carbon::create(2025, 4, 1)->toDateString(),
             'endLeave'                  => Carbon::create(2025, 4, 15)->toDateString(),
         ];
     }

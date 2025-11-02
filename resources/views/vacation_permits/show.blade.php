@@ -22,9 +22,9 @@
                     <div class="card">
                      
                        
-                        <div class="card-body">
+                    
                             <!-- جدول الجنود -->
-                            <div id="" class="allDivCards">
+                            <div id="" class="allDivCards" style="width: 100%;">
 
                                 @foreach ($soldiers as $soldier)
                                     <div class="solderCard"  >
@@ -98,7 +98,7 @@
 
 
                             </div>
-                        </div>
+                       
                     </div>
                 </div>
             </div>

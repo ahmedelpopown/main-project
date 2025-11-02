@@ -212,15 +212,15 @@
                 @error('authority')
                   <div class="text-danger">{{ $message }}</div>
                 @enderror
-                <label for="authority">الجهة</label>
-                <select name="authority_id" id="authority_id" class="form-control" required>
-                  <option value="">اختر الجهة</option>
-                  @foreach ($authorities as $authority)
-                    <option value="{{ $authority->id }}" {{ request('authority_id') == $authority->id ? 'selected' : '' }}>
-                      {{ $authority->name }}
-                    </option>
-                  @endforeach
-                </select>
+         
+    <label for="authority_id" class="form-label">السلطة</label>
+    <select name="authority_id" id="authority_id" class="form-select" required>
+        <option value="">اختر السلطة</option>
+        @foreach($authorities as $authority)
+            <option value="{{ $authority->id }}">{{ $authority->name }}</option>
+        @endforeach
+    </select>
+
               </div>
 
             </div>

@@ -51,7 +51,7 @@
             <a href="{{ route('soldiers.create') }}" class="nav-link">
               <i class="nav-icon fas fa-th"></i>
               <p>
-              الجنود
+              اضافه جندي
                </p>
             </a>
           </li>
